@@ -1,20 +1,18 @@
 package com.kylecorry.trail_sense.tools.earthquakes.ui
 
 import android.content.Context
-import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.PointF
 import android.graphics.RectF
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
+import com.kylecorry.trail_sense.shared.maplibre.OpenFreeMap
 import com.kylecorry.trail_sense.tools.earthquakes.domain.Earthquake
 import com.kylecorry.trail_sense.tools.earthquakes.domain.MagnitudeLevel
-import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
-import org.maplibre.android.geometry.LatLngBounds
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.MapView
@@ -43,7 +41,6 @@ import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.sources.GeoJsonOptions
 import org.maplibre.android.style.sources.GeoJsonSource
 import org.maplibre.geojson.Point
-import java.util.Locale
 
 /**
  * Shows earthquakes on a MapLibre map with OpenFreeMap tiles (free, no account or API key).
@@ -60,9 +57,7 @@ class EarthquakeMapController(
     val view: MapView
 
     private val appContext = context.applicationContext
-    private val isNightMode =
-        (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-                Configuration.UI_MODE_NIGHT_YES
+    private val isNightMode = OpenFreeMap.isNightMode(context)
     private val touchTolerance = TOUCH_TOLERANCE_DP * context.resources.displayMetrics.density
     private val boundsPadding =
         (BOUNDS_PADDING_DP * context.resources.displayMetrics.density).toInt()
@@ -73,16 +68,13 @@ class EarthquakeMapController(
     private var earthquakesById = emptyMap<String, Earthquake>()
 
     init {
-        MapLibre.getInstance(appContext)
-        // The app does not have the network state permission, so MapLibre must not check it.
-        // Tiles that can't be downloaded are simply not drawn.
-        MapLibre.setConnected(true)
+        OpenFreeMap.initialize(appContext)
 
         val options = MapLibreMapOptions.createFromAttributes(context)
             .camera(
                 CameraPosition.Builder()
-                    .target(LatLng(TURKEY_CENTER_LATITUDE, TURKEY_CENTER_LONGITUDE))
-                    .zoom(INITIAL_ZOOM)
+                    .target(OpenFreeMap.TURKEY_CENTER)
+                    .zoom(OpenFreeMap.TURKEY_ZOOM)
                     .build()
             )
             .tiltGesturesEnabled(false)
@@ -101,11 +93,11 @@ class EarthquakeMapController(
         view.getMapAsync { map ->
             this.map = map
             map.uiSettings.isRotateGesturesEnabled = false
-            map.setStyle(if (isNightMode) STYLE_DARK else STYLE_LIGHT) { style ->
-                localizeLabels(style)
+            map.setStyle(OpenFreeMap.getStyleUrl(isNightMode)) { style ->
+                OpenFreeMap.localizeLabels(style)
                 addLayers(style)
                 // The view has its final size once the style is loaded
-                map.moveCamera(CameraUpdateFactory.newLatLngBounds(TURKEY_BOUNDS, boundsPadding))
+                map.moveCamera(CameraUpdateFactory.newLatLngBounds(OpenFreeMap.TURKEY_BOUNDS, boundsPadding))
             }
             map.addOnMapClickListener { onMapClick(it) }
         }
@@ -169,7 +161,7 @@ class EarthquakeMapController(
                 .withFilter(has(PROPERTY_POINT_COUNT))
                 .withProperties(
                     textField(Expression.toString(get(PROPERTY_POINT_COUNT))),
-                    textFont(arrayOf(FONT_BOLD)),
+                    textFont(arrayOf(OpenFreeMap.FONT_BOLD)),
                     textSize(12f),
                     textColor(
                         step(
@@ -203,25 +195,6 @@ class EarthquakeMapController(
                     circleStrokeWidth(1.5f)
                 )
         )
-    }
-
-    /**
-     * OpenFreeMap labels places in Latin script (e.g. "TURKEY"). Prefer the name in the
-     * device language when the map data has one (e.g. "TÜRKİYE"), otherwise keep the Latin name.
-     */
-    private fun localizeLabels(style: Style) {
-        val language = Locale.getDefault().language
-        val localizedName = Expression.coalesce(
-            get("name:$language"),
-            get("name:latin"),
-            get("name")
-        )
-        style.layers.filterIsInstance<SymbolLayer>().forEach { layer ->
-            val textField = layer.textField
-            if (textField.isExpression && textField.expression.toString().contains("name:latin")) {
-                layer.setProperties(textField(localizedName))
-            }
-        }
     }
 
     /**
@@ -282,11 +255,6 @@ class EarthquakeMapController(
     }
 
     companion object {
-        // OpenFreeMap: free vector tiles, no account or API key. Attribution is added by MapLibre.
-        private const val STYLE_LIGHT = "https://tiles.openfreemap.org/styles/liberty"
-        private const val STYLE_DARK = "https://tiles.openfreemap.org/styles/dark"
-        private const val FONT_BOLD = "Noto Sans Bold"
-
         private const val SOURCE_ID = "earthquakes"
         private const val LAYER_CLUSTERS = "earthquake-clusters"
         private const val LAYER_CLUSTER_COUNT = "earthquake-cluster-count"
@@ -300,15 +268,6 @@ class EarthquakeMapController(
         private const val TOUCH_TOLERANCE_DP = 12f
         private const val MIN_CLUSTER_ZOOM_STEP = 1.5
 
-        private const val TURKEY_CENTER_LATITUDE = 39.0
-        private const val TURKEY_CENTER_LONGITUDE = 35.0
-        private const val INITIAL_ZOOM = 4.5
         private const val BOUNDS_PADDING_DP = 16f
-
-        // Türkiye with a small margin, so the Aegean and the eastern border are visible
-        private val TURKEY_BOUNDS = LatLngBounds.Builder()
-            .include(LatLng(35.6, 25.5))
-            .include(LatLng(42.3, 44.9))
-            .build()
     }
 }

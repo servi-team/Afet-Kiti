@@ -33,6 +33,7 @@ import com.kylecorry.trail_sense.tools.declination.DeclinationToolRegistration
 import com.kylecorry.trail_sense.tools.diagnostics.DiagnosticsToolRegistration
 import com.kylecorry.trail_sense.tools.earthquakes.RecentEarthquakesToolRegistration
 import com.kylecorry.trail_sense.tools.emergency_call.EmergencyCallToolRegistration
+import com.kylecorry.trail_sense.tools.emergency_places.EmergencyPlacesToolRegistration
 import com.kylecorry.trail_sense.tools.experimentation.ExperimentationToolRegistration
 import com.kylecorry.trail_sense.tools.field_guide.FieldGuideToolRegistration
 import com.kylecorry.trail_sense.tools.flashlight.FlashlightToolRegistration
@@ -121,7 +122,8 @@ object Tools {
         MagnifierToolRegistration,
         EmergencyCallToolRegistration,
         CounterToolRegistration,
-        RecentEarthquakesToolRegistration
+        RecentEarthquakesToolRegistration,
+        EmergencyPlacesToolRegistration
     )
     private val bus = EventBus<Bundle>()
 
@@ -302,6 +304,7 @@ object Tools {
 
     const val COUNTER = 50L
     const val RECENT_EARTHQUAKES = 51L
+    const val EMERGENCY_PLACES = 52L
 
     // Quick Action IDs
     const val QUICK_ACTION_NONE = -1

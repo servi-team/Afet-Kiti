@@ -25,6 +25,11 @@
     <color name="earthquake_light">#FDD835</color>
     <color name="earthquake_moderate">#FB8C00</color>
     <color name="earthquake_strong">#D32F2F</color>
+    <color name="emergency_place_assembly">#2E7D32</color>
+    <color name="emergency_place_hospital">#D32F2F</color>
+    <color name="emergency_place_pharmacy">#AD1457</color>
+    <color name="emergency_place_police">#1565C0</color>
+    <color name="emergency_place_fire_station">#E65100</color>
 
     <!--Buttons / charts-->
     <color name="md_theme_primary">#c05000</color>

@@ -422,6 +422,10 @@
         android:name="com.kylecorry.trail_sense.tools.earthquakes.ui.RecentEarthquakesFragment"
         android:label="RecentEarthquakesFragment" />
     <fragment
+        android:id="@+id/emergencyPlacesFragment"
+        android:name="com.kylecorry.trail_sense.tools.emergency_places.ui.EmergencyPlacesFragment"
+        android:label="EmergencyPlacesFragment" />
+    <fragment
         android:id="@+id/fragmentToolSolarPanel"
         android:name="com.kylecorry.trail_sense.tools.solarpanel.ui.FragmentToolSolarPanel"
         android:label="FragmentToolSolarPanel" />
